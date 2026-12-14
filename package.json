@@ -1,0 +1,12 @@
+{
+  "name": "sealed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A trip planner that plans the whole trip and won't tell you where you're going until you're at the airport.",
+  "homepage": "https://muhammed-a-coder.github.io/Sealed/",
+  "license": "MIT",
+  "author": "Muhammed Azzouz Ali (https://github.com/muhammed-a-coder)",
+  "scripts": {
+    "test": "node --test test/planner.test.js"
+  }
+}

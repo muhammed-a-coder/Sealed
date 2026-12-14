@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sealed: a trip planner that hides where you're going</title>
+<meta name="description" content="Give it a budget, your dates and a mood. It plans the whole trip and keeps the destination sealed until you're at the airport." />
+<meta name="theme-color" content="#0b0d10" />
+<link rel="stylesheet" href="src/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%88%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="mark">SEALED<span>.</span></div>
+    <p class="tagline">Tell it your budget, your dates and your mood. It plans the whole trip and seals the destination until you're at the airport.</p>
+  </header>
+
+  <main>
+
+    <section id="plan-view" class="card" hidden>
+      <h2 class="card-title">Plan it blind</h2>
+      <form id="plan-form" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="budget">Budget, total</label>
+            <input id="budget" name="budget" type="number" inputmode="numeric" min="100" step="50" value="900" required />
+          </div>
+          <div class="field">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency">
+              <option value="USD">USD $</option>
+              <option value="EUR">EUR €</option>
+              <option value="GBP">GBP £</option>
+              <option value="EGP">EGP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="start">Leaving</label>
+            <input id="start" name="start" type="date" required />
+          </div>
+          <div class="field">
+            <label for="end">Back</label>
+            <input id="end" name="end" type="date" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="origin">Flying from</label>
+            <select id="origin" name="origin"></select>
+          </div>
+          <div class="field">
+            <label for="travelers">Travellers</label>
+            <select id="travelers" name="travelers">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="vibe">Mood</label>
+          <select id="vibe" name="vibe">
+            <option value="warm">Warm and cheap</option>
+            <option value="sea">Sea and salt</option>
+            <option value="city" selected>Big city energy</option>
+            <option value="food">Culture and food</option>
+            <option value="green">Quiet and green</option>
+            <option value="cold">Cold and cosy</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="reveal-mode">Open the envelope</label>
+          <select id="reveal-mode" name="reveal-mode">
+            <option value="airport" selected>At the airport</option>
+            <option value="date">On a date I pick</option>
+            <option value="now">Right now</option>
+          </select>
+          <p class="hint" id="reveal-hint">Opens at 06:00 on departure day, three hours before an assumed 09:00 flight.</p>
+        </div>
+
+        <div class="field" id="reveal-at-field" hidden>
+          <label for="reveal-at">Reveal at</label>
+          <input id="reveal-at" name="reveal-at" type="datetime-local" />
+        </div>
+
+        <p class="error" id="form-error" role="alert" hidden></p>
+
+        <button class="btn" type="submit">Seal my trip</button>
+        <p class="fine">Prices are estimates from a built-in dataset, not live fares. Nothing is booked and nothing leaves your browser.</p>
+      </form>
+    </section>
+
+    <section id="sealed-view" hidden>
+      <div class="pass" id="pass"></div>
+
+      <p class="mood-note" id="mood-note" hidden></p>
+
+      <div class="gate" id="gate">
+        <p class="gate-label" id="gate-label">Sealed</p>
+        <p class="countdown" id="countdown">--:--:--</p>
+        <p class="gate-note" id="gate-note"></p>
+        <button class="btn btn-open" id="open-btn" type="button" disabled>Open the envelope</button>
+        <button class="btn-quiet" id="demo-btn" type="button">Demo reveal</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">What's waiting</h2>
+        <ul class="teasers" id="teasers"></ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Where the money goes</h2>
+        <div class="ledger" id="sealed-ledger"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-quiet" id="share-btn" type="button">Copy the sealed link</button>
+        <button class="btn-quiet danger" id="reset-btn" type="button">Start over</button>
+      </div>
+    </section>
+
+    <section id="revealed-view" hidden>
+      <div class="hero">
+        <p class="hero-kicker">You're going to</p>
+        <h1 id="hero-city"></h1>
+        <p class="hero-country"><span id="hero-code"></span> · <span id="hero-country-name"></span></p>
+        <p class="hero-climate" id="hero-climate"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">The trip</h2>
+        <ol class="days" id="days"></ol>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Eat this</h2>
+        <p class="body-copy" id="hero-dish"></p>
+        <h2 class="card-title mt">One local thing</h2>
+        <p class="body-copy" id="hero-tip"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Where the money goes</h2>
+        <div class="ledger" id="revealed-ledger"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-quiet" id="again-btn" type="button">Plan another</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>MIT with attribution</span>
+    <span>Built by <a href="https://github.com/muhammed-a-coder">Muhammed Azzouz Ali</a></span>
+  </footer>
+
+</div>
+
+<script src="src/data.js"></script>
+<script src="src/planner.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
